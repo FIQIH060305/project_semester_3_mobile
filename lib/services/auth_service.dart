@@ -163,7 +163,7 @@ class AuthService extends ChangeNotifier {
   AuthService._();
   static final AuthService instance = AuthService._();
 
-  static const String baseUrl = 'http://192.168.1.7:8000/api/mobile';
+  static const String baseUrl = 'http://192.168.1.6:8000/api/mobile';
 
   AppUser? currentUser;
   String? authToken;
@@ -538,7 +538,7 @@ class AuthService extends ChangeNotifier {
   void makeTokenExpiredForTesting(String email) {}
 
   // =========================================================================
-  // 4. DATA DASBOR & SIMPAN AKTIVITAS LARI KE DATABASE LARAVEL
+  // 4. DATA DASBOR & SIMPAN AKTIVITAS BERLARI KE DATABASE LARAVEL
   // =========================================================================
   Future<JsonMap?> fetchDashboardData() async {
     if (!isLoggedIn) return null;

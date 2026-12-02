@@ -65,7 +65,9 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
     final prefix = includePrefix ? '$kata ' : (gram < 0 ? '-' : '+');
 
     if (absGram >= 1000) {
-      final kgVal = (absGram / 1000.0).toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
+      final kgVal = (absGram / 1000.0)
+          .toStringAsFixed(2)
+          .replaceAll(RegExp(r'\.?0+$'), '');
       return '$prefix$kgVal kg';
     }
     return '$prefix$absGram g';
@@ -74,11 +76,11 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
   Color _colorForDirection(String arah) {
     switch (arah) {
       case 'turun':
-        return const Color(0xFF16A34A); // Hijau
+        return const Color(0xFF16A34A);
       case 'naik':
-        return const Color(0xFFDC2626); // Merah
+        return const Color(0xFFDC2626);
       default:
-        return const Color(0xFF64748B); // Abu-abu
+        return const Color(0xFF64748B);
     }
   }
 
@@ -93,13 +95,16 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
     }
   }
 
-  Future<void> _bukaModalCatatBerat({DateTime? initialDate, double? existingBerat}) async {
+  Future<void> _bukaModalCatatBerat(
+      {DateTime? initialDate, double? existingBerat}) async {
     final now = DateTime.now();
-    DateTime selectedDate = initialDate ?? DateTime(now.year, now.month, now.day);
+    DateTime selectedDate =
+        initialDate ?? DateTime(now.year, now.month, now.day);
     final controller = TextEditingController(
       text: existingBerat != null
           ? existingBerat.toStringAsFixed(1)
-          : (AuthService.instance.currentUser?.beratBadan?.toStringAsFixed(1) ?? ''),
+          : (AuthService.instance.currentUser?.beratBadan?.toStringAsFixed(1) ??
+              ''),
     );
     bool isSaving = false;
 
@@ -366,16 +371,17 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                     itemBuilder: (_, idx) {
                       final w = riwayatList[idx];
                       final offset =
-                          int.tryParse(w['week_offset']?.toString() ?? '0') ?? 0;
+                          int.tryParse(w['week_offset']?.toString() ?? '0') ??
+                              0;
                       final isSelected = offset == _weekOffset;
                       final arah = w['arah']?.toString() ?? 'tetap';
-                      final diffGram =
-                          int.tryParse(w['perubahan_gram']?.toString() ?? '0') ??
-                              0;
-                      final wAwal = double.tryParse(
-                          w['berat_awal']?.toString() ?? '');
-                      final wAkhir = double.tryParse(
-                          w['berat_akhir']?.toString() ?? '');
+                      final diffGram = int.tryParse(
+                              w['perubahan_gram']?.toString() ?? '0') ??
+                          0;
+                      final wAwal =
+                          double.tryParse(w['berat_awal']?.toString() ?? '');
+                      final wAkhir =
+                          double.tryParse(w['berat_akhir']?.toString() ?? '');
                       final hariDitimbang = int.tryParse(
                               w['hari_ditimbang']?.toString() ?? '0') ??
                           0;
@@ -406,7 +412,10 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
+                                    Wrap(
+                                      spacing: 6,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
                                       children: [
                                         Text(
                                           offset == 0
@@ -418,7 +427,6 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                                             color: Color(0xFF0F172A),
                                           ),
                                         ),
-                                        const SizedBox(width: 6),
                                         Text(
                                           '($hariDitimbang/7 hari)',
                                           style: const TextStyle(
@@ -451,6 +459,7 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                                   ],
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 6),
@@ -488,16 +497,16 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
   @override
   Widget build(BuildContext context) {
     final hasAnyHistory = _weeklyData?['has_any_history'] == true;
-    final periodeLabel = _weeklyData?['periode_label']?.toString() ?? 'Senin – Minggu';
+    final periodeLabel =
+        _weeklyData?['periode_label']?.toString() ?? 'Senin – Minggu';
     final beratAwal =
         double.tryParse(_weeklyData?['berat_awal_minggu']?.toString() ?? '');
     final beratAkhir = double.tryParse(
         _weeklyData?['berat_terakhir_minggu']?.toString() ?? '');
-    final totalGram =
-        int.tryParse(_weeklyData?['total_perubahan_gram']?.toString() ?? '0') ??
-            0;
-    final arahMingguan =
-        _weeklyData?['arah_mingguan']?.toString() ?? 'tetap';
+    final totalGram = int.tryParse(
+            _weeklyData?['total_perubahan_gram']?.toString() ?? '0') ??
+        0;
+    final arahMingguan = _weeklyData?['arah_mingguan']?.toString() ?? 'tetap';
     final jumlahDitimbang = int.tryParse(
             _weeklyData?['jumlah_hari_ditimbang']?.toString() ?? '0') ??
         0;
@@ -512,7 +521,7 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
@@ -550,16 +559,20 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                   children: [
                     Text(
                       'Progres Berat Badan',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 15.5,
+                        fontSize: 15,
                         color: Color(0xFF0F172A),
                       ),
                     ),
                     Text(
                       'Pemantauan harian Senin – Minggu',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 11,
                         color: Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
                       ),
@@ -567,15 +580,16 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               ElevatedButton.icon(
                 onPressed: () => _bukaModalCatatBerat(),
                 icon: const Icon(Icons.add_rounded,
-                    color: Colors.white, size: 17),
+                    color: Colors.white, size: 16),
                 label: const Text(
                   'Catat',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 12.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -583,7 +597,7 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                   backgroundColor: const Color(0xFF0077E6),
                   elevation: 0,
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -623,14 +637,18 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              _weekOffset == 0
-                                  ? 'Minggu Ini'
-                                  : '${_weekOffset.abs()} Minggu Lalu',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0077E6),
+                            Flexible(
+                              child: Text(
+                                _weekOffset == 0
+                                    ? 'Minggu Ini'
+                                    : '${_weekOffset.abs()} Minggu Lalu',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0077E6),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -640,6 +658,8 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                         ),
                         Text(
                           periodeLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -674,7 +694,8 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
               padding: EdgeInsets.symmetric(vertical: 36),
               child: Center(child: CircularProgressIndicator()),
             )
-          else if (!hasAnyHistory && days.every((d) => d['berat_badan'] == null))
+          else if (!hasAnyHistory &&
+              days.every((d) => d['berat_badan'] == null))
             _buildEmptyState()
           else ...[
             // ── 3. RINGKASAN 3 METRIK MINGGUAN ────────────────────────
@@ -703,7 +724,7 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        vertical: 10, horizontal: 8),
+                        vertical: 10, horizontal: 6),
                     decoration: BoxDecoration(
                       color: jumlahDitimbang == 0
                           ? const Color(0xFFF1F5F9)
@@ -714,6 +735,8 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                       children: [
                         const Text(
                           'Progres 7 Hari',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -721,18 +744,21 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          jumlahDitimbang == 0
-                              ? 'Belum ditimbang'
-                              : _formatDeltaText(totalGram, arahMingguan,
-                                  includePrefix: false),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w900,
-                            color: jumlahDitimbang == 0
-                                ? const Color(0xFF64748B)
-                                : _colorForDirection(arahMingguan),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            jumlahDitimbang == 0
+                                ? 'Belum ditimbang'
+                                : _formatDeltaText(totalGram, arahMingguan,
+                                    includePrefix: false),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: jumlahDitimbang == 0
+                                  ? const Color(0xFF64748B)
+                                  : _colorForDirection(arahMingguan),
+                            ),
                           ),
                         ),
                       ],
@@ -768,14 +794,17 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      _showDailyBreakdown
-                          ? 'Sembunyikan rincian harian'
-                          : 'Lihat rincian perubahan tiap hari (Sen–Min)',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0077E6),
+                    Flexible(
+                      child: Text(
+                        _showDailyBreakdown
+                            ? 'Sembunyikan rincian harian'
+                            : 'Lihat rincian perubahan tiap hari (Sen–Min)',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0077E6),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -907,7 +936,7 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
     required Color subColor,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(14),
@@ -917,6 +946,8 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
@@ -924,12 +955,15 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              color: subColor,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: subColor,
+              ),
             ),
           ),
         ],
@@ -1069,7 +1103,10 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           berat != null
@@ -1083,7 +1120,6 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                                 : const Color(0xFF94A3B8),
                           ),
                         ),
-                        const SizedBox(width: 8),
                         if (berat != null)
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -1132,41 +1168,79 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
             ],
           ),
           const Divider(height: 18, color: Color(0xFFF1F5F9)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Aktivitas Pendukung Hari Ini',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF64748B),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text(
+                  'Aktivitas Pendukung Hari Ini',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF64748B),
+                  ),
                 ),
-              ),
-              Text(
-                'Konsistensi: $hariAktif/7 hari aktif',
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0077E6),
+                Text(
+                  'Konsistensi: $hariAktif/7 hari aktif',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0077E6),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              _buildMiniActivityChip(
-                  Icons.directions_walk_rounded, '$langkah lkh'),
-              const SizedBox(width: 6),
-              _buildMiniActivityChip(
-                  Icons.route_rounded, '${jarakKm.toStringAsFixed(1)} km'),
-              const SizedBox(width: 6),
-              _buildMiniActivityChip(Icons.timer_outlined, '$durasiMnt mnt'),
-              const SizedBox(width: 6),
-              _buildMiniActivityChip(Icons.local_fire_department_rounded,
-                  '${kalori.toStringAsFixed(0)} kcal'),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 310;
+              if (isNarrow) {
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        _buildMiniActivityChip(
+                            Icons.directions_walk_rounded, '$langkah lkh'),
+                        const SizedBox(width: 6),
+                        _buildMiniActivityChip(Icons.route_rounded,
+                            '${jarakKm.toStringAsFixed(1)} km'),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _buildMiniActivityChip(
+                            Icons.timer_outlined, '$durasiMnt mnt'),
+                        const SizedBox(width: 6),
+                        _buildMiniActivityChip(
+                            Icons.local_fire_department_rounded,
+                            '${kalori.toStringAsFixed(0)} kcal'),
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  _buildMiniActivityChip(
+                      Icons.directions_walk_rounded, '$langkah lkh'),
+                  const SizedBox(width: 6),
+                  _buildMiniActivityChip(
+                      Icons.route_rounded, '${jarakKm.toStringAsFixed(1)} km'),
+                  const SizedBox(width: 6),
+                  _buildMiniActivityChip(
+                      Icons.timer_outlined, '$durasiMnt mnt'),
+                  const SizedBox(width: 6),
+                  _buildMiniActivityChip(Icons.local_fire_department_rounded,
+                      '${kalori.toStringAsFixed(0)} kcal'),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -1329,7 +1403,6 @@ class _WeeklyWeightPainter extends CustomPainter {
       }
     }
 
-    // Gambar garis penghubung antar titik penimbangan yang valid
     final linePaint = Paint()
       ..color = const Color(0xFF0077E6)
       ..strokeWidth = 2.4
@@ -1351,7 +1424,6 @@ class _WeeklyWeightPainter extends CustomPainter {
     }
     canvas.drawPath(path, linePaint);
 
-    // Gambar titik indikator harian + label angka di atas titik
     for (int i = 0; i < 7; i++) {
       final pt = points[i];
       final xCenter = colWidth * i + colWidth / 2;

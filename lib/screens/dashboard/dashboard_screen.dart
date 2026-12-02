@@ -14,6 +14,26 @@ import '../notifikasi/notifikasi_screen.dart';
 import '../profil/profil_screen.dart';
 import '../main_navigation_screen.dart';
 
+class _SapaanWaktuInfo {
+  final String salam;
+  final String judulBanner;
+  final String subjudulSaran;
+  final String labelWaktu;
+  final IconData ikon;
+  final List<Color> gradientColors;
+  final Color shadowColor;
+
+  const _SapaanWaktuInfo({
+    required this.salam,
+    required this.judulBanner,
+    required this.subjudulSaran,
+    required this.labelWaktu,
+    required this.ikon,
+    required this.gradientColors,
+    required this.shadowColor,
+  });
+}
+
 class DashboardScreen extends StatefulWidget {
   final bool showBottomNav;
   const DashboardScreen({super.key, this.showBottomNav = true});
@@ -26,7 +46,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _namaPengguna = AuthService.instance.currentUser?.name ?? 'Sobat GERAK';
   int _serverLangkahHariIni = 0;
   double _serverKaloriHariIni = 0;
-  int _serverTotalSesiBulanIni = 0;
 
   List<JsonMap> _edukasiList = [];
   final GlobalKey<WeeklyWeightCardState> _weightCardKey =
@@ -65,6 +84,119 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Menentukan sapaan dinamis Pagi / Siang / Sore / Malam berdasarkan jam lokal
+  _SapaanWaktuInfo _getSapaanWaktu() {
+    final jam = DateTime.now().hour;
+
+    if (jam >= 4 && jam < 11) {
+      return const _SapaanWaktuInfo(
+        salam: 'Selamat Pagi',
+        judulBanner: 'Awali pagi dengan langkah sehat!',
+        subjudulSaran: 'Pemanasan ringan atau lari pagi bikin energi seharian penuh.',
+        labelWaktu: 'FOKUS PAGI • KETUK MULAI LARI',
+        ikon: Icons.wb_sunny_rounded,
+        gradientColors: [Color(0xFF38BDF8), Color(0xFF1D5FC9)],
+        shadowColor: Color(0xFF1D5FC9),
+      );
+    } else if (jam >= 11 && jam < 15) {
+      return const _SapaanWaktuInfo(
+        salam: 'Selamat Siang',
+        judulBanner: 'Tetap aktif di tengah aktivitas!',
+        subjudulSaran: 'Cukup 10–15 menit jalan santai & jaga asupan air putih.',
+        labelWaktu: 'FOKUS SIANG • KETUK MULAI AKTIVITAS',
+        ikon: Icons.light_mode_rounded,
+        gradientColors: [Color(0xFF4F8FF7), Color(0xFF1E40AF)],
+        shadowColor: Color(0xFF1E40AF),
+      );
+    } else if (jam >= 15 && jam < 18) {
+      return const _SapaanWaktuInfo(
+        salam: 'Selamat Sore',
+        judulBanner: 'Waktunya gerak sore biar bugar!',
+        subjudulSaran: 'Udara sore pas untuk jogging santai atau selesaikan jadwalmu.',
+        labelWaktu: 'FOKUS SORE • KETUK MULAI LARI',
+        ikon: Icons.wb_twilight_rounded,
+        gradientColors: [Color(0xFF3B82F6), Color(0xFF4338CA)],
+        shadowColor: Color(0xFF4338CA),
+      );
+    } else {
+      return const _SapaanWaktuInfo(
+        salam: 'Selamat Malam',
+        judulBanner: 'Tutup hari dengan peregangan ringan',
+        subjudulSaran: 'Cek jadwal latihan hari ini sebelum istirahat cukup.',
+        labelWaktu: 'FOKUS MALAM • KETUK MULAI TRACKING',
+        ikon: Icons.nightlight_round,
+        gradientColors: [Color(0xFF2563EB), Color(0xFF1E1B4B)],
+        shadowColor: Color(0xFF1E1B4B),
+      );
+    }
+  }
+
+  /// Menghitung Streak Harian beruntun:
+  /// 1 hari terhitung aktif jika user melakukan tracking lari/jalan ATAU mencentang minimal 1 jadwal selesai.
+  int get _streakHarian {
+    final activeDays = <DateTime>{};
+
+    // 1. Dari seluruh sesi tracking olahraga (berjalan / berlari)
+    for (final item in RiwayatService.instance.semuaRiwayat) {
+      activeDays.add(
+        DateTime(item.tanggal.year, item.tanggal.month, item.tanggal.day),
+      );
+    }
+
+    // 2. Dari seluruh jadwal latihan yang sudah dicentang selesai
+    for (final jadwal in JadwalService.instance.semuaJadwal) {
+      if (jadwal.selesai) {
+        activeDays.add(
+          DateTime(
+            jadwal.tanggal.year,
+            jadwal.tanggal.month,
+            jadwal.tanggal.day,
+          ),
+        );
+      }
+    }
+
+    if (activeDays.isEmpty) return 0;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+
+    DateTime cursor;
+    if (activeDays.contains(today)) {
+      cursor = today;
+    } else if (activeDays.contains(yesterday)) {
+      cursor = yesterday;
+    } else {
+      return 0;
+    }
+
+    int streak = 0;
+    while (activeDays.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  bool get _hariIniSudahAktif {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final adaTracking = RiwayatService.instance.semuaRiwayat.any((e) =>
+        e.tanggal.year == today.year &&
+        e.tanggal.month == today.month &&
+        e.tanggal.day == today.day);
+    if (adaTracking) return true;
+
+    final adaJadwalSelesai = JadwalService.instance.semuaJadwal.any((j) =>
+        j.selesai &&
+        j.tanggal.year == today.year &&
+        j.tanggal.month == today.month &&
+        j.tanggal.day == today.day);
+    return adaJadwalSelesai;
+  }
+
   int get _effectiveLangkahHariIni {
     final lokalHariIni = RiwayatService.instance.aktivitasHariIni
         .fold<int>(0, (sum, e) => sum + e.langkah);
@@ -75,14 +207,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final lokalKalori = RiwayatService.instance.aktivitasHariIni
         .fold<double>(0.0, (sum, e) => sum + e.kalori);
     return math.max(_serverKaloriHariIni, lokalKalori);
-  }
-
-  int get _effectiveSesiBulanIni {
-    final now = DateTime.now();
-    final lokalBulanIni = RiwayatService.instance.semuaRiwayat
-        .where((e) => e.tanggal.year == now.year && e.tanggal.month == now.month)
-        .length;
-    return math.max(_serverTotalSesiBulanIni, lokalBulanIni);
   }
 
   Future<void> _loadDashboardFromServer({bool refreshWeightCard = false}) async {
@@ -112,8 +236,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _serverKaloriHariIni =
               double.tryParse(hariIni['kalori']?.toString() ?? '') ?? 0;
         }
-        _serverTotalSesiBulanIni =
-            int.tryParse(data['total_sesi_bulan_ini']?.toString() ?? '') ?? 0;
       }
     });
   }
@@ -217,6 +339,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPad = screenWidth < 360 ? 14.0 : 20.0;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -225,23 +350,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onRefresh: () => _loadDashboardFromServer(refreshWeightCard: true),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding:
+                EdgeInsets.symmetric(horizontal: horizontalPad, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GerakEntrance(delayMs: 0, child: _buildHeader()),
+                GerakEntrance(delayMs: 0, child: _buildHeader(screenWidth)),
+                const SizedBox(height: 14),
+                GerakEntrance(
+                    delayMs: 80, child: _buildBannerSapaanCard(screenWidth)),
                 const SizedBox(height: 16),
-                GerakEntrance(delayMs: 80, child: _buildFokusPagiCard()),
-                const SizedBox(height: 18),
-                GerakEntrance(delayMs: 160, child: _buildLatihanCard()),
-                const SizedBox(height: 16),
+                GerakEntrance(
+                    delayMs: 160, child: _buildLatihanCard(screenWidth)),
+                const SizedBox(height: 14),
                 GerakEntrance(
                   delayMs: 240,
                   child: Row(
                     children: [
-                      Expanded(child: _buildLangkahCard()),
-                      const SizedBox(width: 14),
-                      Expanded(child: _buildKaloriCard()),
+                      Expanded(child: _buildLangkahCard(screenWidth)),
+                      SizedBox(width: screenWidth < 360 ? 10 : 14),
+                      Expanded(child: _buildKaloriCard(screenWidth)),
                     ],
                   ),
                 ),
@@ -255,7 +383,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 if (_edukasiList.isNotEmpty) ...[
                   const SizedBox(height: 20),
-                  GerakEntrance(delayMs: 380, child: _buildEdukasiSection()),
+                  GerakEntrance(
+                      delayMs: 380, child: _buildEdukasiSection(screenWidth)),
                 ],
                 const SizedBox(height: 16),
               ],
@@ -268,13 +397,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(double screenWidth) {
     final photoPath = AuthService.instance.currentUser?.photoPath;
-    final sesiBulanIni = _effectiveSesiBulanIni;
+    final streakHari = _streakHarian;
+    final aktifHariIni = _hariIniSudahAktif;
+    final isSmall = screenWidth < 360;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Column(
@@ -287,55 +418,101 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       'Hai, $_namaPengguna',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 22,
+                      style: TextStyle(
+                        fontSize: isSmall ? 18.5 : 21.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF1F2937),
+                        color: const Color(0xFF1F2937),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  const Text('👋', style: TextStyle(fontSize: 20)),
+                  const SizedBox(width: 5),
+                  Text('👋', style: TextStyle(fontSize: isSmall ? 17 : 20)),
                 ],
               ),
-              const SizedBox(height: 3),
-              const Text(
-                'Semangat jaga kesehatan!',
+              const SizedBox(height: 2),
+              Text(
+                aktifHariIni
+                    ? 'Streak hari ini terjaga! Mantap 🔥'
+                    : 'Ayo gerak atau selesaikan 1 jadwal hari ini!',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Color(0xFF374151),
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
+                  color: aktifHariIni
+                      ? const Color(0xFF16A34A)
+                      : const Color(0xFF4B5563),
+                  fontSize: isSmall ? 11.5 : 12.5,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
         ),
+        const SizedBox(width: 8),
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFDF7D),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('🔥', style: TextStyle(fontSize: 14)),
-                  const SizedBox(width: 5),
-                  Text(
-                    '$sesiBulanIni Sesi',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12.5,
-                      color: Color(0xFF374151),
+            // Badge Streak Harian dengan animasi scale setiap kali angka berubah
+            GerakBouncyTap(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      streakHari > 0
+                          ? 'Streak aktif $streakHari hari berturut-turut! Lakukan tracking atau selesaikan 1 jadwal setiap hari.'
+                          : 'Belum ada streak aktif. Mulai tracking atau centang 1 jadwal latihan hari ini!',
                     ),
+                    behavior: SnackBarBehavior.floating,
+                    duration: const Duration(seconds: 3),
                   ),
-                ],
+                );
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                padding: EdgeInsets.symmetric(
+                  horizontal: isSmall ? 10 : 13,
+                  vertical: 6.5,
+                ),
+                decoration: BoxDecoration(
+                  color: aktifHariIni
+                      ? const Color(0xFFFFDF7D)
+                      : const Color(0xFFF3F4F6),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: aktifHariIni
+                        ? const Color(0xFFF59E0B).withValues(alpha: 0.45)
+                        : const Color(0xFFE5E7EB),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      aktifHariIni ? '🔥' : '⚡',
+                      style: TextStyle(fontSize: isSmall ? 12.5 : 14),
+                    ),
+                    const SizedBox(width: 4),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 280),
+                      transitionBuilder: (child, anim) => ScaleTransition(
+                        scale: anim,
+                        child: child,
+                      ),
+                      child: Text(
+                        '$streakHari Hari',
+                        key: ValueKey<int>(streakHari),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: isSmall ? 11.5 : 12.5,
+                          color: const Color(0xFF374151),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 10),
-            GestureDetector(
+            SizedBox(width: isSmall ? 7 : 10),
+            GerakBouncyTap(
               onTap: () {
                 final nav = MainNavigationController.of(context);
                 if (nav != null) {
@@ -347,8 +524,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 }
               },
               child: Container(
-                width: 38,
-                height: 38,
+                width: isSmall ? 34 : 38,
+                height: isSmall ? 34 : 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFF2F80ED), width: 2),
@@ -400,87 +577,150 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildFokusPagiCard() {
-    return GestureDetector(
+  /// Banner Sapaan Dinamis (Pagi, Siang, Sore, Malam) dengan Animasi & Responsif
+  Widget _buildBannerSapaanCard(double screenWidth) {
+    final sapaan = _getSapaanWaktu();
+    final isSmall = screenWidth < 360;
+
+    return GerakBouncyTap(
       onTap: () {
         final nav = MainNavigationController.of(context);
         if (nav != null) nav.switchTab(2);
       },
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 450),
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+        padding: EdgeInsets.symmetric(
+          horizontal: isSmall ? 14 : 18,
+          vertical: isSmall ? 15 : 18,
+        ),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF5697F8), Color(0xFF1D5FC9)],
+          gradient: LinearGradient(
+            colors: sapaan.gradientColors,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1D5FC9).withValues(alpha: 0.35),
+              color: sapaan.shadowColor.withValues(alpha: 0.32),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
           ],
         ),
-        child: Stack(
-          clipBehavior: Clip.none,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    GerakPulseBeacon(
-                      pulseColor: Colors.white,
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      GerakPulseBeacon(
+                        pulseColor: Colors.white,
+                        child: Container(
+                          width: 9,
+                          height: 9,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          sapaan.labelWaktu,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            fontWeight: FontWeight.w700,
+                            fontSize: isSmall ? 10 : 11,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'FOKUS HARI INI • KETUK MULAI LARI',
+                    child: Text(
+                      '${sapaan.salam}, $_namaPengguna!',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 11.5,
-                        letterSpacing: 0.5,
+                        fontSize: isSmall ? 11 : 12,
                       ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    sapaan.judulBanner,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: isSmall ? 15 : 16.5,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    sapaan.subjudulSaran,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontWeight: FontWeight.w500,
+                      fontSize: isSmall ? 11 : 12,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const NotifikasiScreen()),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.notifications_rounded,
+                      color: Colors.white,
+                      size: isSmall ? 20 : 22,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Bersiap capai 5KM Pertamamu!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16.5,
+                const SizedBox(height: 14),
+                GerakFloatingIcon(
+                  distance: 3.5,
+                  child: Icon(
+                    sapaan.ikon,
+                    color: Colors.white.withValues(alpha: 0.9),
+                    size: isSmall ? 30 : 34,
                   ),
                 ),
               ],
-            ),
-            Positioned(
-              right: 0,
-              top: 2,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const NotifikasiScreen()),
-                  );
-                },
-                child: Icon(
-                  Icons.notifications_rounded,
-                  color: Colors.white.withValues(alpha: 0.85),
-                  size: 34,
-                ),
-              ),
             ),
           ],
         ),
@@ -488,15 +728,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildLatihanCard() {
+  Widget _buildLatihanCard(double screenWidth) {
     final jadwalHariIni = JadwalService.instance.hariIni;
     final daftarTampil = jadwalHariIni.isNotEmpty
         ? jadwalHariIni
         : JadwalService.instance.semuaJadwal.take(3).toList();
+    final isSmall = screenWidth < 360;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(isSmall ? 14 : 18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
@@ -526,12 +767,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Latihan Hari ini',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                      color: Color(0xFF1F2937),
+                      fontSize: isSmall ? 14 : 15,
+                      color: const Color(0xFF1F2937),
                     ),
                   ),
                 ],
@@ -552,7 +793,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           if (daftarTampil.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
@@ -570,56 +811,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
               return Padding(
                 padding: EdgeInsets.only(
                     bottom: index < daftarTampil.length - 1 ? 10 : 0),
-                child: GestureDetector(
+                child: GerakBouncyTap(
+                  scaleDown: 0.98,
                   onTap: () => JadwalService.instance.toggleSelesai(item),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 280),
                     curve: Curves.easeOutCubic,
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isSmall ? 12 : 16,
+                      vertical: 11,
+                    ),
                     decoration: BoxDecoration(
                       color: item.selesai
                           ? const Color(0xFFD6EEFF)
                           : const Color(0xFFF1F7FF),
-                      borderRadius: BorderRadius.circular(26),
+                      borderRadius: BorderRadius.circular(22),
                     ),
                     child: Row(
                       children: [
-                        AnimatedContainer(
+                        AnimatedScale(
+                          scale: item.selesai ? 1.08 : 1.0,
                           duration: const Duration(milliseconds: 220),
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            color: item.selesai
-                                ? const Color(0xFF0084FF)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
+                          curve: Curves.elasticOut,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
                               color: item.selesai
                                   ? const Color(0xFF0084FF)
-                                  : const Color(0xFF1F2937),
-                              width: 1.6,
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: item.selesai
+                                    ? const Color(0xFF0084FF)
+                                    : const Color(0xFF1F2937),
+                                width: 1.6,
+                              ),
                             ),
+                            child: item.selesai
+                                ? const Icon(
+                                    Icons.check_rounded,
+                                    color: Colors.white,
+                                    size: 16,
+                                  )
+                                : null,
                           ),
-                          child: item.selesai
-                              ? const Icon(
-                                  Icons.check_rounded,
-                                  color: Colors.white,
-                                  size: 16,
-                                )
-                              : null,
                         ),
-                        const SizedBox(width: 14),
+                        SizedBox(width: isSmall ? 10 : 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 item.judul,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 13.5,
+                                  fontSize: isSmall ? 13 : 13.5,
                                   decoration: item.selesai
                                       ? TextDecoration.lineThrough
                                       : TextDecoration.none,
@@ -638,9 +889,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 5),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isSmall ? 10 : 13,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: item.selesai
                                 ? const Color(0xFF8DC8FF)
@@ -651,7 +905,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             item.labelBadge,
                             style: const TextStyle(
                               color: Color(0xFF0F4882),
-                              fontSize: 11,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -667,7 +921,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildEdukasiSection() {
+  Widget _buildEdukasiSection(double screenWidth) {
+    final cardWidth = (screenWidth * 0.66).clamp(215.0, 260.0);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -708,10 +964,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               final tglPublish =
                   _formatTanggalPublish(item['tanggal_publish']?.toString());
 
-              return GestureDetector(
+              return GerakBouncyTap(
                 onTap: () => _bukaKontenEdukasi(item),
                 child: Container(
-                  width: 245,
+                  width: cardWidth,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
@@ -833,114 +1089,138 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildLangkahCard() {
+  Widget _buildLangkahCard(double screenWidth) {
     final langkah = _effectiveLangkahHariIni;
     final ratio = (langkah / 10000).clamp(0.0, 1.0);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFD7FCD7),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF8BF08B), width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CustomPaint(
-                size: const Size(22, 16),
-                painter: _SneakerIconPainter(),
-              ),
-              const SizedBox(width: 6),
-              const Text(
-                'Langkah',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13.5,
-                  color: Color(0xFF1F2937),
+    final isSmall = screenWidth < 360;
+
+    return GerakBouncyTap(
+      onTap: () {
+        final nav = MainNavigationController.of(context);
+        if (nav != null) nav.switchTab(3);
+      },
+      child: Container(
+        padding: EdgeInsets.all(isSmall ? 12 : 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFD7FCD7),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFF8BF08B), width: 1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CustomPaint(
+                  size: const Size(22, 16),
+                  painter: _SneakerIconPainter(),
                 ),
+                const SizedBox(width: 6),
+                const Flexible(
+                  child: Text(
+                    'Langkah',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: Color(0xFF1F2937),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            GerakAnimatedMetric(
+              targetValue: langkah.toDouble(),
+              style: TextStyle(
+                fontSize: isSmall ? 19 : 22,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF1F2937),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          GerakAnimatedMetric(
-            targetValue: langkah.toDouble(),
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1F2937),
             ),
-          ),
-          const SizedBox(height: 8),
-          _buildPillProgressBar(ratio: ratio),
-          const SizedBox(height: 6),
-          const Text(
-            'Target 10,000',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF4B5563),
+            const SizedBox(height: 8),
+            _buildPillProgressBar(ratio: ratio),
+            const SizedBox(height: 6),
+            const Text(
+              'Target 10,000',
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF4B5563),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildKaloriCard() {
+  Widget _buildKaloriCard(double screenWidth) {
     final kalori = _effectiveKaloriHariIni;
     final ratio = (kalori / 600).clamp(0.0, 1.0);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF7D4),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(
-                Icons.local_fire_department_rounded,
-                color: Color(0xFFFF9800),
-                size: 22,
-              ),
-              SizedBox(width: 4),
-              Text(
-                'Kalori',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13.5,
-                  color: Color(0xFF1F2937),
+    final isSmall = screenWidth < 360;
+
+    return GerakBouncyTap(
+      onTap: () {
+        final nav = MainNavigationController.of(context);
+        if (nav != null) nav.switchTab(3);
+      },
+      child: Container(
+        padding: EdgeInsets.all(isSmall ? 12 : 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF7D4),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(
+                  Icons.local_fire_department_rounded,
+                  color: Color(0xFFFF9800),
+                  size: 22,
                 ),
+                SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    'Kalori',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: Color(0xFF1F2937),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            GerakAnimatedMetric(
+              targetValue: kalori,
+              suffix: ' kcal',
+              style: TextStyle(
+                fontSize: isSmall ? 18 : 20,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF1F2937),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          GerakAnimatedMetric(
-            targetValue: kalori,
-            suffix: ' kcal',
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1F2937),
             ),
-          ),
-          const SizedBox(height: 8),
-          _buildPillProgressBar(ratio: ratio),
-          const SizedBox(height: 6),
-          const Text(
-            'Target 600 kcal',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF4B5563),
+            const SizedBox(height: 8),
+            _buildPillProgressBar(ratio: ratio),
+            const SizedBox(height: 6),
+            const Text(
+              'Target 600 kcal',
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF4B5563),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
