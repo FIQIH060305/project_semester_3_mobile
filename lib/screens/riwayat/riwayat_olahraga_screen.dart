@@ -79,7 +79,7 @@ class _RiwayatOlahragaScreenState extends State<RiwayatOlahragaScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Riwayat Aktivitas',
+                          'Riwayat Progres',
                           style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w800,

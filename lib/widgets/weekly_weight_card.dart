@@ -249,7 +249,7 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text(
-                                        'Masukkan berat badan valid antara 30 - 250 kg.'),
+                                        'Masukkan berat badan valid antara 70 - 250 kg.'),
                                     backgroundColor: Color(0xFFDC2626),
                                   ),
                                 );
@@ -844,7 +844,7 @@ class WeeklyWeightCardState extends State<WeeklyWeightCard> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Berat badan dapat berubah secara alami dari hari ke hari. Perubahan berat badan sebaiknya dinilai dari tren beberapa minggu, bukan hanya satu hari.',
+                    'Berat badan dapat berubah secara alami dari hari ke hari. Perubahan berat badan sebaiknya dinilai dari beberapa minggu, bukan hanya satu hari.',
                     style: TextStyle(
                       fontSize: 11.5,
                       color: Color(0xFF0369A1),

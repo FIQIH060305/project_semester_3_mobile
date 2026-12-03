@@ -92,8 +92,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const _SapaanWaktuInfo(
         salam: 'Selamat Pagi',
         judulBanner: 'Awali pagi dengan langkah sehat!',
-        subjudulSaran: 'Pemanasan ringan atau lari pagi bikin energi seharian penuh.',
-        labelWaktu: 'FOKUS PAGI • KETUK MULAI LARI',
+        subjudulSaran: 'Pemanasan ringan atau lari pagi untuk energi seharian penuh.',
+        labelWaktu: 'Fokus Pagi',
         ikon: Icons.wb_sunny_rounded,
         gradientColors: [Color(0xFF38BDF8), Color(0xFF1D5FC9)],
         shadowColor: Color(0xFF1D5FC9),
@@ -103,7 +103,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         salam: 'Selamat Siang',
         judulBanner: 'Tetap aktif di tengah aktivitas!',
         subjudulSaran: 'Cukup 10–15 menit jalan santai & jaga asupan air putih.',
-        labelWaktu: 'FOKUS SIANG • KETUK MULAI AKTIVITAS',
+        labelWaktu: 'Fokus Siang',
         ikon: Icons.light_mode_rounded,
         gradientColors: [Color(0xFF4F8FF7), Color(0xFF1E40AF)],
         shadowColor: Color(0xFF1E40AF),
@@ -113,7 +113,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         salam: 'Selamat Sore',
         judulBanner: 'Waktunya gerak sore biar bugar!',
         subjudulSaran: 'Udara sore pas untuk jogging santai atau selesaikan jadwalmu.',
-        labelWaktu: 'FOKUS SORE • KETUK MULAI LARI',
+        labelWaktu: 'Fokus Sore',
         ikon: Icons.wb_twilight_rounded,
         gradientColors: [Color(0xFF3B82F6), Color(0xFF4338CA)],
         shadowColor: Color(0xFF4338CA),
@@ -122,8 +122,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const _SapaanWaktuInfo(
         salam: 'Selamat Malam',
         judulBanner: 'Tutup hari dengan peregangan ringan',
-        subjudulSaran: 'Cek jadwal latihan hari ini sebelum istirahat cukup.',
-        labelWaktu: 'FOKUS MALAM • KETUK MULAI TRACKING',
+        subjudulSaran: 'Masih ada hari esok istirahat yang cukup.',
+        labelWaktu: 'Fokus Malam',
         ikon: Icons.nightlight_round,
         gradientColors: [Color(0xFF2563EB), Color(0xFF1E1B4B)],
         shadowColor: Color(0xFF1E1B4B),
@@ -433,7 +433,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 aktifHariIni
                     ? 'Streak hari ini terjaga! Mantap 🔥'
-                    : 'Ayo gerak atau selesaikan 1 jadwal hari ini!',
+                    : '',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -458,7 +458,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   SnackBar(
                     content: Text(
                       streakHari > 0
-                          ? 'Streak aktif $streakHari hari berturut-turut! Lakukan tracking atau selesaikan 1 jadwal setiap hari.'
+                          ? 'Streak aktif $streakHari hari berturut-turut!selesaikan 1 jadwal setiap hari.'
                           : 'Belum ada streak aktif. Mulai tracking atau centang 1 jadwal latihan hari ini!',
                     ),
                     behavior: SnackBarBehavior.floating,
@@ -933,7 +933,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: Color(0xFFEF4444), size: 22),
             SizedBox(width: 8),
             Text(
-              'Edukasi & Video Latihan',
+              'Konten Edukasi',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 15.5,

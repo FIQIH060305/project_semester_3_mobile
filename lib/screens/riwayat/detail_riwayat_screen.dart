@@ -273,7 +273,7 @@ class DetailRiwayatScreen extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.download_rounded, color: Colors.white),
                 label: const Text(
-                  'Unduh Laporan Aktivitas',
+                  'Unduh Riwayat',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,

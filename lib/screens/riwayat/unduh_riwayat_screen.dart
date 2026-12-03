@@ -98,8 +98,8 @@ class _UnduhRiwayatScreenState extends State<UnduhRiwayatScreen> {
               Expanded(
                 child: Text(
                   _selectedStyle == _CardBackgroundStyle.transparentOverlay
-                      ? 'Stiker transparan PNG tersimpan di Galeri (Album GERAK)!'
-                      : 'Kartu aktivitas tersimpan di Galeri (Album GERAK)!',
+                      ? 'Gambar tersimpan di Galeri'
+                      : 'Gambar tersimpan di Galeri',
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -219,8 +219,8 @@ class _UnduhRiwayatScreenState extends State<UnduhRiwayatScreen> {
               const SizedBox(height: 8),
               Text(
                 isTransparent
-                    ? 'Format PNG transparan — siap ditempel di atas foto pribadimu'
-                    : 'Kartu siap bagikan dengan latar biru gradien GERAK',
+                    ? 'Background Transparan'
+                    : 'Background Biru ',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.68),
@@ -476,8 +476,8 @@ class _UnduhRiwayatScreenState extends State<UnduhRiwayatScreen> {
                     _isExporting
                         ? 'Menyimpan ke Galeri...'
                         : (isTransparent
-                            ? 'Unduh PNG Transparan'
-                            : 'Unduh Kartu Aktivitas'),
+                            ? 'Unduh'
+                            : 'Unduh'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,

@@ -144,7 +144,7 @@ class _RegistrasiCoachScreenState extends State<RegistrasiCoachScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
-          'Pendaftaran Coach GERAK',
+          'Pendaftaran Pelatih',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -179,7 +179,7 @@ class _RegistrasiCoachScreenState extends State<RegistrasiCoachScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Bergabung Sebagai Coach',
+                              'Bergabung Sebagai Pelatih',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 15.5,
@@ -188,7 +188,7 @@ class _RegistrasiCoachScreenState extends State<RegistrasiCoachScreen> {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'Data pendaftaran akan diverifikasi oleh Admin GERAK sebelum akun Coach aktif.',
+                              'Data pendaftaran akan diverifikasi oleh Admin GERAK sebelum akun Pelatih aktif.',
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: 12,
@@ -399,7 +399,7 @@ class _RegistrasiCoachScreenState extends State<RegistrasiCoachScreen> {
                                 strokeWidth: 2.3, color: Colors.white),
                           )
                         : const Text(
-                            'Kirim Pendaftaran Coach',
+                            'Kirim Pendaftaran pelatih',
                             style: TextStyle(
                                 fontSize: 15, fontWeight: FontWeight.w800),
                           ),
