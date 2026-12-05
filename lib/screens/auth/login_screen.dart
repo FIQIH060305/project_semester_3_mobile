@@ -11,7 +11,8 @@ import 'registrasi_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
-
+//child class
+//method ovveriding
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }

@@ -13,10 +13,10 @@ import 'screens/auth/splash_screen.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/notifikasi/notifikasi_screen.dart';
 import 'screens/profil/edit_profil_screen.dart';
-import 'screens/coach/registrasi_coach_screen.dart';
-import 'screens/coach/coach_verifikasi_screen.dart';
 import 'screens/coach/coach_main_screen.dart';
-import 'screens/user/user_coach_screen.dart';
+import 'screens/coach/register_coach_screen.dart';
+import 'screens/coach/coach_verification_screen.dart';
+import 'screens/user/user_coach_hub_screen.dart';
 import 'screens/user/user_diet_screen.dart';
 
 void main() async {
@@ -60,10 +60,11 @@ class GerakApp extends StatelessWidget {
         '/notifikasi': (_) => const NotifikasiScreen(),
         '/profil': (_) => const MainNavigationScreen(initialIndex: 4),
         '/edit-profil': (_) => const EditProfilScreen(),
-        '/registrasi-coach': (_) => const RegistrasiCoachScreen(),
-        '/coach-verifikasi': (_) => const CoachVerifikasiScreen(),
+        '/registrasi-coach': (_) => const RegisterCoachScreen(),
+        '/coach-verifikasi': (_) => const CoachVerificationScreen(),
         '/coach-dashboard': (_) => const CoachMainScreen(),
-        '/user-coach': (_) => const UserCoachScreen(),
+        '/user-coach': (_) => const UserCoachHubScreen(),
+        '/user-coach-hub': (_) => const UserCoachHubScreen(),
         '/user-diet': (_) => const UserDietScreen(),
       },
     );

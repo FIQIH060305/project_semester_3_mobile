@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gerak_animations.dart';
+import '../user/user_coach_hub_screen.dart';
 import 'edit_profil_screen.dart';
 
 class ProfilScreen extends StatefulWidget {
@@ -179,8 +180,9 @@ class _ProfilScreenState extends State<ProfilScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        final hasCustomPhoto = _authService.currentUser?.photoPath != null &&
-            _authService.currentUser!.photoPath!.isNotEmpty;
+        final rawPath = _authService.currentUser?.photoPath?.trim();
+        final hasCustomPhoto =
+            rawPath != null && rawPath.isNotEmpty && rawPath != 'null';
 
         return SafeArea(
           child: Padding(
@@ -258,7 +260,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
                           color: Color(0xFFEF4444)),
                     ),
                     title: const Text(
-                      'Kembalikan Foto Bawaan',
+                      'Hapus Foto Profil',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14.5,
@@ -269,14 +271,22 @@ class _ProfilScreenState extends State<ProfilScreen> {
                       Navigator.of(ctx).pop();
                       setState(() => _isUploadingPhoto = true);
                       final user = _authService.currentUser;
-                      await _authService.syncProfileUpdateToServer(
+                      final res = await _authService.syncProfileUpdateToServer(
                         namaLengkap: user?.name ?? 'Sobat GERAK',
                         tinggiBadan: user?.tinggiBadan ?? 170,
                         beratBadan: _beratSekarang,
                         beratTarget: _beratTarget,
                         photoPath: '',
                       );
-                      if (mounted) setState(() => _isUploadingPhoto = false);
+                      if (!mounted) return;
+                      setState(() => _isUploadingPhoto = false);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(res.message),
+                          backgroundColor: const Color(0xFF334155),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
                     },
                   ),
               ],
@@ -437,9 +447,6 @@ class _ProfilScreenState extends State<ProfilScreen> {
                 const SizedBox(height: 18),
                 GerakEntrance(delayMs: 200, child: _buildTargetCard()),
                 const SizedBox(height: 18),
-                GerakEntrance(delayMs: 280, child: _buildLogoutCard()),
-                const SizedBox(height: 20),
-                const SizedBox(height: 18),
                 GerakEntrance(
                   delayMs: 240,
                   child: Container(
@@ -454,7 +461,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Pendampingan Coach & Diet',
+                          'Pendampingan Pelatih, Diet & Ulasan',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
@@ -473,15 +480,17 @@ class _ProfilScreenState extends State<ProfilScreen> {
                             child: const Icon(Icons.sports_rounded,
                                 color: Color(0xFF0066CC)),
                           ),
-                          title: const Text('Coach Pendamping Saya',
+                          title: const Text('Hub Pelatih & Ulasan Program',
                               style: TextStyle(
                                   fontWeight: FontWeight.w800, fontSize: 14)),
                           subtitle: const Text(
-                              'Pilih pelatih & pantau program latihan',
+                              'Cari pelatih terverifikasi, respons jadwal & beri rating',
                               style: TextStyle(fontSize: 12)),
                           trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () =>
-                              Navigator.of(context).pushNamed('/user-coach'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const UserCoachHubScreen()),
+                          ),
                         ),
                         const Divider(height: 10),
                         ListTile(
@@ -509,6 +518,9 @@ class _ProfilScreenState extends State<ProfilScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 18),
+                GerakEntrance(delayMs: 280, child: _buildLogoutCard()),
+                const SizedBox(height: 20),
               ],
             ),
           ),
@@ -640,15 +652,16 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   Widget _buildAvatarImage(String? photoPath) {
-    if (photoPath != null && photoPath.isNotEmpty) {
-      if (photoPath.startsWith('http')) {
+    final cleanPath = photoPath?.trim();
+    if (cleanPath != null && cleanPath.isNotEmpty && cleanPath != 'null') {
+      if (cleanPath.startsWith('http')) {
         return Image.network(
-          photoPath,
+          cleanPath,
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => _buildFallbackAvatar(),
         );
       }
-      final file = File(photoPath);
+      final file = File(cleanPath);
       if (file.existsSync()) {
         return Image.file(
           file,
@@ -661,16 +674,13 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   Widget _buildFallbackAvatar() {
-    return Image.asset(
-      'assets/images/profile_user.png',
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => Container(
-        color: const Color(0xFFDBEAFE),
-        child: const Icon(
-          Icons.person_rounded,
-          color: Color(0xFF0077E6),
-          size: 54,
-        ),
+    return Container(
+      color: const Color(0xFFE2E8F0),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.person_rounded,
+        color: Color(0xFF94A3B8),
+        size: 56,
       ),
     );
   }

@@ -90,8 +90,11 @@ class AppUser {
 
   factory AppUser.fromJson(JsonMap json) {
     String? resolvedPhoto;
-    final rawPhoto = json['foto_profil']?.toString();
-    if (rawPhoto != null && rawPhoto.isNotEmpty && rawPhoto != 'null') {
+    final rawPhoto = json['foto_profil']?.toString().trim();
+    if (rawPhoto != null &&
+        rawPhoto.isNotEmpty &&
+        rawPhoto != 'null' &&
+        !rawPhoto.endsWith('/null')) {
       if (rawPhoto.startsWith('http') || rawPhoto.startsWith('/')) {
         resolvedPhoto = rawPhoto;
       } else {
@@ -163,7 +166,7 @@ class AuthService extends ChangeNotifier {
   AuthService._();
   static final AuthService instance = AuthService._();
 
-  static const String baseUrl = 'http://192.168.1.11:8000/api/mobile';
+  static const String baseUrl = 'http://192.168.1.9:8000/api/mobile';
 
   AppUser? currentUser;
   String? authToken;
@@ -553,12 +556,17 @@ class AuthService extends ChangeNotifier {
           final data = body['data'] as JsonMap;
           if (data['user'] is JsonMap && currentUser != null) {
             final u = data['user'] as JsonMap;
-            final rawFoto = u['foto_profil']?.toString();
-            if (rawFoto != null && rawFoto.isNotEmpty && rawFoto != 'null') {
+            final rawFoto = u['foto_profil']?.toString().trim();
+            if (rawFoto == null ||
+                rawFoto.isEmpty ||
+                rawFoto == 'null' ||
+                rawFoto.endsWith('/null')) {
+              currentUser!.photoPath = null;
+            } else {
               currentUser!.photoPath = rawFoto;
-              await _persistSession(authToken, currentUser);
-              notifyListeners();
             }
+            await _persistSession(authToken, currentUser);
+            notifyListeners();
           }
           return data;
         }
@@ -629,12 +637,15 @@ class AuthService extends ChangeNotifier {
     String? location,
     String? photoPath,
   }) async {
+    final isRemovingPhoto = photoPath != null && photoPath.isEmpty;
     updateProfile(name: namaLengkap, location: location, photoPath: photoPath);
 
     if (!isLoggedIn) {
       return AuthResult(
         isSuccess: true,
-        message: 'Profil diperbarui secara lokal.',
+        message: isRemovingPhoto
+            ? 'Foto profil dikembalikan ke avatar bawaan.'
+            : 'Profil diperbarui secara lokal.',
       );
     }
 
@@ -654,7 +665,7 @@ class AuthService extends ChangeNotifier {
       request.fields['berat_badan'] = beratBadan.toString();
       request.fields['berat_target'] = beratTarget.toString();
 
-      if (photoPath != null && photoPath.isEmpty) {
+      if (isRemovingPhoto) {
         request.fields['hapus_foto'] = '1';
       } else if (photoPath != null &&
           photoPath.isNotEmpty &&
@@ -676,13 +687,18 @@ class AuthService extends ChangeNotifier {
           currentUser!.tinggiBadan = tinggiBadan;
           currentUser!.beratBadan = beratBadan;
         }
+        if (isRemovingPhoto && currentUser != null) {
+          currentUser!.photoPath = null;
+        }
         await _persistSession(authToken, currentUser);
         notifyListeners();
 
         return AuthResult(
           isSuccess: true,
-          message: body['message']?.toString() ??
-              'Profil & foto berhasil disimpan ke server!',
+          message: isRemovingPhoto
+              ? 'Foto profil berhasil dikembalikan ke avatar bawaan.'
+              : (body['message']?.toString() ??
+                  'Profil & foto berhasil disimpan ke server!'),
         );
       }
 

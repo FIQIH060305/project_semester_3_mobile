@@ -35,9 +35,9 @@ class _WalkingPainter extends CustomPainter {
     final pantsPaint = Paint()..color = const Color(0xFF475569); // slate dark grey
     final shoePaint = Paint()..color = const Color(0xFF334155);
 
-    // Head
+    
     canvas.drawCircle(const Offset(38, 14), 7, skinPaint);
-    // Hair
+    
     final hairPath = Path()
       ..moveTo(31, 14)
       ..quadraticBezierTo(32, 6, 40, 7)
@@ -46,7 +46,7 @@ class _WalkingPainter extends CustomPainter {
       ..close();
     canvas.drawPath(hairPath, hairPaint);
 
-    // Torso (Shirt)
+    
     final torsoPath = Path()
       ..moveTo(33, 21)
       ..lineTo(43, 21)
@@ -55,7 +55,7 @@ class _WalkingPainter extends CustomPainter {
       ..close();
     canvas.drawPath(torsoPath, shirtPaint);
 
-    // Left Arm (swinging back)
+    
     final backArm = Path()
       ..moveTo(40, 22)
       ..lineTo(48, 30)
@@ -69,7 +69,7 @@ class _WalkingPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // Right Arm (swinging forward)
+    
     final frontArm = Path()
       ..moveTo(34, 23)
       ..lineTo(26, 31)
@@ -83,7 +83,7 @@ class _WalkingPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // Left Leg (back)
+    
     final backLeg = Path()
       ..moveTo(38, 41)
       ..lineTo(46, 57)
